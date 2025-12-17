@@ -1,0 +1,382 @@
+<div class="products-page">
+    <div class="page-header">
+        <div>
+            <h1>Products</h1>
+            <p>Manage your product catalog</p>
+        </div>
+        <div class="header-actions">
+            <div class="dropdown">
+                <button class="btn btn-secondary" [disabled]="exporting()">
+                    @if (exporting()) {
+                    <span class="spinner spinner-sm"></span>
+                    } @else {
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    }
+                    Export
+                </button>
+                <div class="dropdown-menu">
+                    <button (click)="exportReport('xlsx')">Export as Excel</button>
+                    <button (click)="exportReport('csv')">Export as CSV</button>
+                </div>
+            </div>
+            <button class="btn btn-secondary" (click)="openBulkModal()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                Bulk Upload
+            </button>
+            <button class="btn btn-primary" (click)="openCreateModal()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Add Product
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="filters">
+                <div class="search-bar">
+                    <svg class="search-bar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" class="form-control" placeholder="Search products..." [(ngModel)]="search"
+                        (keyup.enter)="onSearch()" />
+                </div>
+                <select class="form-control category-filter" [(ngModel)]="selectedCategoryId"
+                    (change)="onCategoryFilter()">
+                    <option [ngValue]="null">All Categories</option>
+                    @for (cat of categories(); track cat.id) {
+                    <option [ngValue]="cat.id">{{ cat.name }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="card-body">
+            @if (loading()) {
+            <div class="loading-state">
+                <span class="spinner spinner-lg"></span>
+            </div>
+            } @else if (products().length === 0) {
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    </svg>
+                </div>
+                <h3 class="empty-state-title">No products found</h3>
+                <p class="empty-state-text">Get started by creating a new product.</p>
+                <button class="btn btn-primary" (click)="openCreateModal()">Add Product</button>
+            </div>
+            } @else {
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th class="sortable" (click)="onSort('price')">
+                                Price
+                                @if (sortBy === 'price') {
+                                <span class="sort-icon">{{ sortOrder === 'ASC' ? '↑' : '↓' }}</span>
+                                }
+                            </th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th class="sortable" (click)="onSort('createdAt')">
+                                Created
+                                @if (sortBy === 'createdAt') {
+                                <span class="sort-icon">{{ sortOrder === 'ASC' ? '↑' : '↓' }}</span>
+                                }
+                            </th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (product of products(); track product.id) {
+                        <tr>
+                            <td>
+                                <div class="product-cell">
+                                    @if (product.image) {
+                                    <img [src]="getImageUrl(product.image)" [alt]="product.name"
+                                        class="product-image" />
+                                    } @else {
+                                    <div class="product-image-placeholder">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                            <circle cx="8.5" cy="8.5" r="1.5" />
+                                            <polyline points="21 15 16 10 5 21" />
+                                        </svg>
+                                    </div>
+                                    }
+                                    <div>
+                                        <div class="product-name">{{ product.name }}</div>
+                                        <div class="product-id">{{ product.uniqueId }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-primary">{{ product.category?.name || 'N/A' }}</span>
+                            </td>
+                            <td class="price-cell">₹{{ product.price | number:'1.2-2' }}</td>
+                            <td>{{ product.stock }}</td>
+                            <td>
+                                <span class="badge" [class.badge-success]="product.isActive"
+                                    [class.badge-error]="!product.isActive">
+                                    {{ product.isActive ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
+                            <td>{{ product.createdAt | date:'mediumDate' }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-secondary"
+                                        (click)="openEditModal(product)">Edit</button>
+                                    <button class="btn btn-sm btn-danger"
+                                        (click)="deleteProduct(product)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </div>
+
+        @if (pagination() && pagination()!.totalPages > 1) {
+        <div class="pagination">
+            <span class="pagination-info">
+                Showing {{ ((pagination()!.page - 1) * pagination()!.limit) + 1 }} to
+                {{ Math.min(pagination()!.page * pagination()!.limit, pagination()!.total) }} of
+                {{ pagination()!.total }} products
+            </span>
+            <div class="pagination-controls">
+                <button class="pagination-btn" [disabled]="pagination()!.page === 1"
+                    (click)="goToPage(pagination()!.page - 1)">
+                    ←
+                </button>
+                @for (page of [].constructor(Math.min(pagination()!.totalPages, 5)); track $index) {
+                <button class="pagination-btn" [class.active]="$index + 1 === pagination()!.page"
+                    (click)="goToPage($index + 1)">
+                    {{ $index + 1 }}
+                </button>
+                }
+                @if (pagination()!.totalPages > 5) {
+                <span class="pagination-ellipsis">...</span>
+                <button class="pagination-btn" [class.active]="pagination()!.totalPages === pagination()!.page"
+                    (click)="goToPage(pagination()!.totalPages)">
+                    {{ pagination()!.totalPages }}
+                </button>
+                }
+                <button class="pagination-btn" [disabled]="pagination()!.page === pagination()!.totalPages"
+                    (click)="goToPage(pagination()!.page + 1)">
+                    →
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+<!-- Product Modal -->
+@if (showModal()) {
+<div class="modal-overlay" (click)="closeModal()">
+    <div class="modal modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title">{{ modalMode() === 'create' ? 'Add Product' : 'Edit Product' }}</h3>
+            <button class="modal-close" (click)="closeModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            @if (formError()) {
+            <div class="alert alert-error mb-4">{{ formError() }}</div>
+            }
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Name *</label>
+                    <input type="text" class="form-control" [(ngModel)]="formData.name"
+                        placeholder="Enter product name" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select class="form-control" [(ngModel)]="formData.categoryId">
+                        <option [ngValue]="0" disabled>Select category</option>
+                        @for (cat of categories(); track cat.id) {
+                        <option [ngValue]="cat.id">{{ cat.name }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Price *</label>
+                    <input type="number" class="form-control" [(ngModel)]="formData.price" placeholder="0.00" min="0"
+                        step="0.01" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Stock</label>
+                    <input type="number" class="form-control" [(ngModel)]="formData.stock" placeholder="0" min="0" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" [(ngModel)]="formData.description" placeholder="Enter description"
+                    rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Product Image</label>
+                <div class="image-upload-area">
+                    @if (imagePreview) {
+                    <div class="image-preview">
+                        <img [src]="imagePreview" alt="Preview" />
+                        <button class="btn-remove-image" (click)="imagePreview = null; selectedImage = null">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                        </button>
+                    </div>
+                    } @else {
+                    <label class="file-upload">
+                        <input type="file" accept="image/*" (change)="onImageSelect($event)" hidden />
+                        <div class="file-upload-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <polyline points="21 15 16 10 5 21" />
+                            </svg>
+                        </div>
+                        <div class="file-upload-text">
+                            <span>Click to upload</span> or drag and drop
+                        </div>
+                        <div class="file-upload-hint">PNG, JPG, GIF up to 5MB</div>
+                    </label>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+            <button class="btn btn-primary" (click)="saveProduct()" [disabled]="formLoading()">
+                @if (formLoading()) {
+                <span class="spinner spinner-sm"></span>
+                }
+                {{ modalMode() === 'create' ? 'Create Product' : 'Save Changes' }}
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Bulk Upload Modal -->
+@if (showBulkModal()) {
+<div class="modal-overlay" (click)="closeBulkModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title">Bulk Upload Products</h3>
+            <button class="modal-close" (click)="closeBulkModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            @if (bulkResult()) {
+            <div class="bulk-result">
+                <div class="result-summary" [class.success]="bulkResult()!.failed === 0"
+                    [class.partial]="bulkResult()!.failed > 0 && bulkResult()!.success > 0"
+                    [class.error]="bulkResult()!.success === 0 && bulkResult()!.failed > 0">
+                    <h4>Upload Complete</h4>
+                    <p>
+                        <strong>{{ bulkResult()!.success }}</strong> of <strong>{{ bulkResult()!.total }}</strong>
+                        products uploaded successfully.
+                    </p>
+                </div>
+                @if (bulkResult()!.errors.length > 0) {
+                <div class="result-errors">
+                    <h5>Errors:</h5>
+                    <ul>
+                        @for (err of bulkResult()!.errors.slice(0, 5); track err.row) {
+                        <li>Row {{ err.row }}: {{ err.error }}</li>
+                        }
+                        @if (bulkResult()!.errors.length > 5) {
+                        <li>... and {{ bulkResult()!.errors.length - 5 }} more errors</li>
+                        }
+                    </ul>
+                </div>
+                }
+            </div>
+            } @else {
+            <div class="bulk-upload-info">
+                <p>Upload a CSV or Excel file with the following columns:</p>
+                <ul>
+                    <li><strong>name</strong> - Product name (required)</li>
+                    <li><strong>price</strong> - Product price (required)</li>
+                    <li><strong>category</strong> - Category name or ID (required)</li>
+                    <li><strong>description</strong> - Product description</li>
+                    <li><strong>stock</strong> - Stock quantity</li>
+                </ul>
+            </div>
+
+            <label class="file-upload">
+                <input type="file" accept=".csv,.xlsx,.xls" (change)="onBulkFileSelect($event)" hidden />
+                <div class="file-upload-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <div class="file-upload-text">
+                    @if (bulkFile) {
+                    <strong>{{ bulkFile.name }}</strong>
+                    } @else {
+                    <span>Click to upload</span> or drag and drop
+                    }
+                </div>
+                <div class="file-upload-hint">CSV or Excel files only</div>
+            </label>
+            }
+        </div>
+        <div class="modal-footer">
+            @if (bulkResult()) {
+            <button class="btn btn-primary" (click)="closeBulkModal()">Done</button>
+            } @else {
+            <button class="btn btn-secondary" (click)="closeBulkModal()">Cancel</button>
+            <button class="btn btn-primary" (click)="uploadBulk()" [disabled]="!bulkFile || bulkLoading()">
+                @if (bulkLoading()) {
+                <span class="spinner spinner-sm"></span>
+                Uploading...
+                } @else {
+                Upload
+                }
+            </button>
+            }
+        </div>
+    </div>
+</div>
+}

@@ -1,0 +1,260 @@
+.products-page {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-6);
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.page-header h1 {
+    font-size: 1.75rem;
+    margin-bottom: var(--space-1);
+}
+
+.page-header p {
+    color: var(--gray-500);
+}
+
+.header-actions {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: var(--space-2);
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--gray-200);
+    min-width: 160px;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all var(--transition-fast);
+}
+
+.dropdown:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-menu button {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--gray-700);
+    transition: background var(--transition-fast);
+}
+
+.dropdown-menu button:hover {
+    background: var(--gray-50);
+}
+
+.filters {
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+}
+
+.search-bar {
+    width: 300px;
+}
+
+.category-filter {
+    width: 200px;
+}
+
+.loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+}
+
+.product-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.product-name {
+    font-weight: 500;
+    color: var(--gray-900);
+}
+
+.product-id {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+}
+
+.price-cell {
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.sort-icon {
+    margin-left: var(--space-1);
+    color: var(--primary-600);
+}
+
+.action-buttons {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.pagination-ellipsis {
+    padding: var(--space-2);
+    color: var(--gray-400);
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+}
+
+/* Image Upload */
+.image-upload-area {
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+}
+
+.image-preview {
+    position: relative;
+    display: inline-block;
+}
+
+.image-preview img {
+    max-width: 200px;
+    max-height: 150px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+.btn-remove-image {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    background: var(--error-500);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Bulk Upload */
+.bulk-upload-info {
+    margin-bottom: var(--space-6);
+}
+
+.bulk-upload-info ul {
+    margin-top: var(--space-2);
+    padding-left: var(--space-5);
+}
+
+.bulk-upload-info li {
+    margin-bottom: var(--space-1);
+    color: var(--gray-600);
+}
+
+.bulk-result {
+    text-align: center;
+}
+
+.result-summary {
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-4);
+}
+
+.result-summary.success {
+    background: var(--success-50);
+    color: var(--success-600);
+}
+
+.result-summary.partial {
+    background: var(--warning-50);
+    color: var(--warning-600);
+}
+
+.result-summary.error {
+    background: var(--error-50);
+    color: var(--error-600);
+}
+
+.result-summary h4 {
+    margin-bottom: var(--space-2);
+}
+
+.result-errors {
+    text-align: left;
+    background: var(--error-50);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+}
+
+.result-errors h5 {
+    margin-bottom: var(--space-2);
+    color: var(--error-600);
+}
+
+.result-errors ul {
+    padding-left: var(--space-5);
+}
+
+.result-errors li {
+    color: var(--error-600);
+    font-size: 0.875rem;
+    margin-bottom: var(--space-1);
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .header-actions {
+        flex-direction: column;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .search-bar,
+    .category-filter {
+        width: 100%;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,138 @@
+<div class="dashboard">
+    <div class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome back! Here's an overview of your product management system.</p>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="loading-state">
+        <span class="spinner spinner-lg"></span>
+    </div>
+    } @else {
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats()?.totalProducts || 0 }}</h3>
+                <p>Total Products</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats()?.activeProducts || 0 }}</h3>
+                <p>Active Products</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats()?.totalCategories || 0 }}</h3>
+                <p>Categories</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">
+                <h3>Products by Category</h3>
+            </div>
+            <div class="card-body">
+                @if (stats()?.categoryStats?.length) {
+                <div class="category-list">
+                    @for (cat of stats()?.categoryStats; track cat.categoryName) {
+                    <div class="category-item">
+                        <div class="category-info">
+                            <span class="category-name">{{ cat.categoryName }}</span>
+                            <span class="category-count">{{ cat.productCount }} products</span>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-bar-fill"
+                                [style.width.%]="(cat.productCount / stats()?.totalProducts) * 100"></div>
+                        </div>
+                    </div>
+                    }
+                </div>
+                } @else {
+                <div class="empty-state">
+                    <p>No category data available</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div class="quick-actions">
+                    <a routerLink="/dashboard/products" class="quick-action">
+                        <div class="quick-action-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                        </div>
+                        <span>Add Product</span>
+                    </a>
+
+                    <a routerLink="/dashboard/categories" class="quick-action">
+                        <div class="quick-action-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                        </div>
+                        <span>Manage Categories</span>
+                    </a>
+
+                    <a routerLink="/dashboard/products" class="quick-action">
+                        <div class="quick-action-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                        </div>
+                        <span>Bulk Upload</span>
+                    </a>
+
+                    <a routerLink="/dashboard/products" class="quick-action">
+                        <div class="quick-action-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                        </div>
+                        <span>Export Report</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>
